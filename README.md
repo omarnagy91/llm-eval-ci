@@ -205,6 +205,23 @@ graders:
 
 API keys are read from the environment when a real judge backend is set: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. A judge backend error scores 0.0 with the error in the rationale; it never crashes the run.
 
+For an OpenAI-compatible judge, include the server's API prefix in the grader's `base_url`:
+
+```yaml
+judge: openai
+judge_model: team/model-v2
+graders:
+  - type: llm_judge
+    params:
+      base_url: http://localhost:8000/v1
+```
+
+The SDK sends the rubric, context and answer to that server with the model ID unchanged.
+Use a trusted endpoint and set `LLM_EVAL_CI_JUDGE_API_KEY` if it requires authentication.
+Without it, the SDK gets a placeholder for local servers. A configured URL never receives
+`OPENAI_API_KEY`. Omit `base_url` to keep the standard OpenAI client configuration.
+The default heuristic judge makes no requests.
+
 ### `golden.jsonl` (one case per line)
 
 ```json
@@ -232,7 +249,6 @@ llm-eval-ci report       --json rep.json
 - Publish to PyPI so the install is not from a git URL ([#4](https://github.com/omarnagy91/llm-eval-ci/issues/4)).
 - Honor the grader `weight` field in gate aggregation, or remove it (it is currently parsed and unused, [#1](https://github.com/omarnagy91/llm-eval-ci/issues/1)).
 - Per-label breakdown in reports; golden items already carry `labels`, reports ignore them ([#3](https://github.com/omarnagy91/llm-eval-ci/issues/3)).
-- OpenAI-compatible `base_url` judge backend for local and self-hosted models ([#5](https://github.com/omarnagy91/llm-eval-ci/issues/5)).
 - Fail loudly when `--outputs` is missing a golden id instead of grading an empty answer ([#2](https://github.com/omarnagy91/llm-eval-ci/issues/2)).
 - A `golden validate` subcommand to lint a golden set before a run ([#6](https://github.com/omarnagy91/llm-eval-ci/issues/6)).
 

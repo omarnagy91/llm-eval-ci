@@ -82,7 +82,12 @@ class LLMJudgeGrader(Grader):
     def _call_model(self, prompt: str) -> str:
         if self.backend == "openai":
             from openai import OpenAI  # lazy
-            client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+            base_url = self.params.get("base_url")
+            if base_url:
+                # Never forward the public API key to a grader-configured server.
+                client = OpenAI(base_url=base_url, api_key=os.getenv("LLM_EVAL_CI_JUDGE_API_KEY") or "local")
+            else:
+                client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
             resp = client.chat.completions.create(
                 model=self.model or "gpt-4o-mini",
                 messages=[{"role": "user", "content": prompt}],
